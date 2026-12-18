@@ -1,0 +1,28 @@
+name: Build Pickaxe Fill Plus
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir proyecto
+        run: unzip -q pickaxefill-plus-github.zip -d proj
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - name: Compilar
+        run: gradle build --no-daemon
+        working-directory: proj/pickaxefill-plus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pickaxefill-plus-26.3
+          path: proj/pickaxefill-plus/build/libs/*.jar
+          if-no-files-found: error
