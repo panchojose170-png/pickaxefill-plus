@@ -23,6 +23,8 @@ jobs:
           }
           rootProject.name = 'pickaxefill-plus'
           EOF
+      - name: Corregir build.gradle
+        run: sed -i 's/modImplementation/implementation/g' proj/pickaxefill-plus/build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
