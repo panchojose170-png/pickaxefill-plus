@@ -25,6 +25,13 @@ jobs:
           EOF
       - name: Corregir build.gradle
         run: sed -i 's/modImplementation/implementation/g' proj/pickaxefill-plus/build.gradle
+      - name: Corregir codigo Java
+        run: |
+          F=proj/pickaxefill-plus/src/main/java/mx/pickaxefill/PickaxeFillPlus.java
+          sed -i -E '/import net\.minecraft\.world\.item\.(PickaxeItem|ShovelItem);/d' $F
+          sed -i 's/stack\.getItem() instanceof PickaxeItem/stack.is(net.minecraft.tags.ItemTags.PICKAXES)/; s/stack\.getItem() instanceof ShovelItem/stack.is(net.minecraft.tags.ItemTags.SHOVELS)/' $F
+          sed -i -E '/displayClientMessage/ { s/displayClientMessage/sendSystemMessage/; s/, (true|false)\);/);/ }' $F
+          sed -i 's/\.dimension()\.location()\.toString()/.dimension().toString()/' $F
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,8 +40,14 @@ jobs:
         with:
           gradle-version: '9.6.0'
       - name: Compilar
-        run: gradle build --no-daemon
         working-directory: proj/pickaxefill-plus
+        run: |
+          set -o pipefail
+          gradle build --no-daemon 2>&1 | tee build.log
+      - name: Resumen de errores
+        if: failure()
+        working-directory: proj/pickaxefill-plus
+        run: grep -A2 "error:" build.log | cut -c1-160 | head -50
       - uses: actions/upload-artifact@v4
         with:
           name: pickaxefill-plus-26.3
