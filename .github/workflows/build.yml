@@ -11,6 +11,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Descomprimir proyecto
         run: unzip -q pickaxefill-plus-github.zip -d proj
+      - name: Corregir settings.gradle
+        run: |
+          cat > proj/pickaxefill-plus/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  gradlePluginPortal()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'pickaxefill-plus'
+          EOF
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
